@@ -39,7 +39,10 @@ jobs:
 
       - name: Sync
         env:
+          SOURCE: ${{ vars.SOURCE }}
           YT_CHANNEL_URL: ${{ vars.YT_CHANNEL_URL }}
+          DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID }}
+          GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
           CONTENT_TYPES: ${{ vars.CONTENT_TYPES }}
           BACKLOG_ORDER: ${{ vars.BACKLOG_ORDER }}
           MAX_PER_DAY: ${{ vars.MAX_PER_DAY }}
@@ -69,7 +72,7 @@ jobs:
         run: |
           git config user.name "tiktok-bot"
           git config user.email "tiktok-bot@users.noreply.github.com"
-          git add state.json 2>/dev/null || exit 0
+          git add state*.json 2>/dev/null || exit 0
           git diff --cached --quiet && exit 0
           git commit -m "chore: update state [skip ci]"
           git push
