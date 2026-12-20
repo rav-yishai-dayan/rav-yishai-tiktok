@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok login code</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 16px; line-height: 1.6; }
+  textarea { width: 100%; height: 120px; font-family: monospace; direction: ltr; }
+  button { padding: 8px 16px; font-size: 16px; }
+</style>
+</head>
+<body>
+<h1>קוד התחברות לטיק טוק</h1>
+<p id="msg">העתק את הקוד והדבק אותו בפקודה <code>node scripts/auth.js code ...</code></p>
+<textarea id="code" readonly></textarea>
+<p><button id="copy">העתק</button></p>
+<script>
+  const p = new URLSearchParams(location.search);
+  const code = p.get('code');
+  const box = document.getElementById('code');
+  if (code) box.value = code;
+  else document.getElementById('msg').textContent = 'לא התקבל קוד. ' + (p.get('error_description') || p.get('error') || '');
+  document.getElementById('copy').onclick = () => navigator.clipboard.writeText(box.value);
+</script>
+</body>
+</html>
