@@ -44,10 +44,16 @@ async function login(page, { user, password: password_ }) {
   // The sign-in page may open in Hebrew or English, so find the boxes by type, not by label:
   // the password box, and the visible text box right before it (the user code).
   const password = page.locator('input[type=password]:visible').first();
-  await password.waitFor({ timeout: 60000 }).catch(async (err) => {
+  await password.waitFor({ timeout: 60000 }).catch(async () => {
     await shot(page, 'login-page');
     await dumpForms(page, 'login-page');
-    throw err;
+    // Say what the page actually shows, so the run report explains the failure.
+    const text = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 400);
+    const inputs = await page
+      .locator('input, button')
+      .evaluateAll((els) => els.slice(0, 25).map((e) => `${e.tagName}:${e.type || ''}:${e.name || e.id || ''}:${(e.placeholder || e.textContent || '').trim().slice(0, 20)}${e.offsetWidth ? '' : '(hidden)'}`))
+      .catch(() => []);
+    throw new Error(`no password box on ${page.url()} | title: ${await page.title()} | text: ${text} | fields: ${inputs.join(', ')}`);
   });
   const userBox = password.locator('xpath=preceding::input[not(@type="hidden") and not(@type="checkbox")][1]');
   await userBox.fill(user);
