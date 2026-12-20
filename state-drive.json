@@ -11,12 +11,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1tsHToXYcBsXTbMHQ45KvOCaBCjdbse7A",
-      "kind": "short",
-      "title": "איזה יצר היה לרבינו הקדוש ואיך הוא השתמש בו לעבודת השם לרגל הילולת רבי יהודה הנשיא",
-      "duration": 147.56
-    },
-    {
       "id": "1X5s9pQpr3-wt9ZiXLdV5BkZQ5hJW4HIU",
       "kind": "short",
       "title": "איך אפשר להינצל מעבירה",
@@ -41,7 +35,16 @@
       "duration": null
     }
   ],
-  "sent": [],
+  "sent": [
+    {
+      "id": "1tsHToXYcBsXTbMHQ45KvOCaBCjdbse7A",
+      "kind": "short",
+      "title": "איזה יצר היה לרבינו הקדוש ואיך הוא השתמש בו לעבודת השם לרגל הילולת רבי יהודה הנשיא",
+      "source": "backlog",
+      "at": "2026-12-20T19:54:38.462Z",
+      "publishId": "v_inbox_file~v2.7721476554588506113"
+    }
+  ],
   "skipped": [],
   "failed": [],
   "attempts": {}
