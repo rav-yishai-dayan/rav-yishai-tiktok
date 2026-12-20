@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { enqueueNew, pickNext } from '../src/state.js';
+import { enqueueNew, pickNext, loadState } from '../src/state.js';
 import { planChunks } from '../src/tiktok.js';
 
 const MB = 1024 * 1024;
@@ -49,4 +49,36 @@ test('chunk plan follows TikTok rules', () => {
   const big = planChunks(205 * MB + 123);
   assert.equal(big.chunkSize, 10 * MB);
   assert.equal(big.count, 20); // last chunk is 15MB + 123 bytes, under the 128MB limit
+});
+
+test('first run interleaves old shorts and lessons', () => {
+  const s = empty();
+  enqueueNew(s, { shorts: [v('s2'), v('s1')], videos: [v('l3'), v('l2'), v('l1')] }, 'oldest');
+  assert.deepEqual(s.backlog.map((x) => x.id), ['s1', 'l1', 's2', 'l2', 'l3']);
+});
+
+test('daily mix: new short + new lesson, then 3 old', () => {
+  const s = empty();
+  enqueueNew(s, { shorts: [v('os2'), v('os1')], videos: [v('ol2'), v('ol1')] }, 'oldest');
+  enqueueNew(s, { shorts: [v('ns'), v('os2'), v('os1')], videos: [v('nl'), v('ol2'), v('ol1')] }, 'oldest');
+  const picked = [];
+  for (let i = 0; i < 10; i++) {
+    const p = pickNext(s, limits);
+    if (!p) break;
+    s[p.source].shift();
+    s.sent.push({ id: p.item.id, source: p.source, at: new Date().toISOString() });
+    picked.push(p.item.id);
+  }
+  assert.deepEqual(picked, ['ns', 'nl', 'os1', 'ol1', 'os2']);
+});
+
+test('new uploads go to the Kol HaLashon and YouTube outbox, old material does not', () => {
+  const s = loadState('nonexistent-test-state.json');
+  enqueueNew(s, { shorts: [{ id: 'o1' }], videos: [], mishnayot: [{ id: 'm0' }] }, 'oldest', ['kh', 'yt']);
+  assert.deepEqual(s.outbox.kh, []);
+  enqueueNew(s, { shorts: [{ id: 'n1' }, { id: 'o1' }], videos: [], mishnayot: [{ id: 'm1' }, { id: 'm0' }], oldOnly: [{ id: 'x1' }] }, 'oldest', ['kh', 'yt']);
+  assert.deepEqual(s.outbox.kh.map((i) => i.id), ['n1', 'm1']);
+  assert.deepEqual(s.outbox.yt.map((i) => i.id), ['n1', 'm1']);
+  assert.deepEqual(s.fresh.map((i) => i.id), ['n1', 'm1']);
+  assert.ok(s.backlog.some((i) => i.id === 'x1'), 'old-only folder goes to the TikTok backlog');
 });
