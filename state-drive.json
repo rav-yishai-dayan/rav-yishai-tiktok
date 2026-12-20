@@ -364,14 +364,7 @@
   "failed": [],
   "attempts": {},
   "outbox": {
-    "kh": [
-      {
-        "id": "1dfFNWYl7Ox8Da2cY2gGaVU4AAjbcgcnE",
-        "kind": "short",
-        "title": "למה התורה מגבילה אותי",
-        "duration": 166.919
-      }
-    ],
+    "kh": [],
     "yt": []
   },
   "done": {
@@ -379,12 +372,17 @@
     "yt": []
   },
   "destFailed": {
-    "kh": [],
+    "kh": [
+      {
+        "id": "1dfFNWYl7Ox8Da2cY2gGaVU4AAjbcgcnE",
+        "title": "למה התורה מגבילה אותי",
+        "error": "no password box on https://www.kolhalashon.com/he/login | title: רק רגע... | text: www.kolhalashon.com ביצוע אימות אבטחה אתר זה משתמש בשירות אבטחה להגנה מפני בוטים זדוניים. דף זה מופיע בזמן שהאתר מוודא שאינך בוט. Ray ID: a6d1ad2b4d2d8605 ביצועים ואבטחה מבית Cloudflare פרטיות | fields: INPUT:hidden:cf-turnstile-response:(hidden)",
+        "at": "2026-12-20T21:18:53.990Z"
+      }
+    ],
     "yt": []
   },
-  "destAttempts": {
-    "kh:1dfFNWYl7Ox8Da2cY2gGaVU4AAjbcgcnE": 2
-  },
+  "destAttempts": {},
   "items": {
     "1VB3r9riZ5rEU2_fBOQy8_PD_QV6GS0lK": {
       "id": "1VB3r9riZ5rEU2_fBOQy8_PD_QV6GS0lK",
