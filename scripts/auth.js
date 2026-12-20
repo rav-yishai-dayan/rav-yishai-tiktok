@@ -19,7 +19,7 @@ if (cmd === 'url') {
   const url = new URL('https://www.tiktok.com/v2/auth/authorize/');
   url.search = new URLSearchParams({
     client_key: clientKey,
-    scope: 'user.info.basic,video.upload',
+    scope: 'user.info.basic,video.upload,video.list',
     response_type: 'code',
     redirect_uri: redirectUri,
     state: randomBytes(8).toString('hex'),
