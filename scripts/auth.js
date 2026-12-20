@@ -6,9 +6,9 @@ import { randomBytes } from 'node:crypto';
 import { exchangeCode } from '../src/tiktok.js';
 
 const [, , cmd, rawCode] = process.argv;
-const clientKey = process.env.TIKTOK_CLIENT_KEY;
-const clientSecret = process.env.TIKTOK_CLIENT_SECRET;
-const redirectUri = process.env.TIKTOK_REDIRECT_URI;
+const clientKey = process.env.TIKTOK_CLIENT_KEY?.trim();
+const clientSecret = process.env.TIKTOK_CLIENT_SECRET?.trim();
+const redirectUri = process.env.TIKTOK_REDIRECT_URI?.trim();
 
 if (!clientKey || !redirectUri) {
   console.error('Set TIKTOK_CLIENT_KEY and TIKTOK_REDIRECT_URI first.');
