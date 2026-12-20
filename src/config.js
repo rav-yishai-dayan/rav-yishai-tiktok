@@ -65,6 +65,9 @@ export function loadConfig() {
         }
       : null,
     destPerRun: int('DEST_PER_RUN', 2),
+    // Delete Drive files the bot confirmed everywhere (needs the rav's Google sign-in with Drive access).
+    cleanup: process.env.CLEANUP === '1',
+    reportEmail: process.env.REPORT_EMAIL?.trim() || null,
     tiktok: dryRun
       ? null
       : {

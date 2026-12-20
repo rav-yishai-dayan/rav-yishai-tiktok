@@ -125,3 +125,26 @@ export async function waitForInbox(token, publishId, timeoutMs = 10 * 60 * 1000)
   }
   throw new TikTokError('Timed out waiting for TikTok to process the video');
 }
+
+/** Videos published on the account, newest first (needs the video.list scope). */
+export async function listPublishedVideos(accessToken, max = 60) {
+  const fields = 'id,create_time,duration,title';
+  const videos = [];
+  let cursor;
+  while (videos.length < max) {
+    const res = await fetch(`${API}/video/list/?fields=${fields}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json; charset=UTF-8' },
+      body: JSON.stringify({ max_count: 20, ...(cursor ? { cursor } : {}) }),
+    });
+    const json = await res.json().catch(() => ({}));
+    const code = json.error?.code;
+    if (!res.ok || (code && code !== 'ok')) {
+      throw new TikTokError(`TikTok video list failed: ${code || res.status} ${json.error?.message || ''}`.trim(), code);
+    }
+    videos.push(...(json.data?.videos || []));
+    if (!json.data?.has_more) break;
+    cursor = json.data.cursor;
+  }
+  return videos;
+}

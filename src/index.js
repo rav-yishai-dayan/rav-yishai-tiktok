@@ -6,7 +6,10 @@ import { loadState, saveState, enqueueNew, pickNext, sentInLast24h } from './sta
 import { listChannel, fetchMeta, download } from './youtube.js';
 import { createDrive } from './drive.js';
 import { refreshAccessToken, uploadDraft, waitForInbox } from './tiktok.js';
-import { youtubeAccessToken, uploadToYouTube } from './youtube-upload.js';
+import { uploadToYouTube } from './youtube-upload.js';
+import { listPublishedVideos } from './tiktok.js';
+import { googleUserToken, youtubeVideoReady, trashDriveFile, deleteDriveFile, sendMail } from './google-user.js';
+import { confirm, readyToTrash, readyToPurge, matchTikTok, requiredFor } from './cleanup.js';
 
 /** Same interface for both sources: list(), meta(item), download(item, file). */
 function createSource(cfg) {
@@ -100,6 +103,78 @@ async function main() {
   }
   await sendToDestinations(cfg, source, state);
   saveState(state);
+  if (cfg.cleanup) {
+    try {
+      await verifyAndCleanup(cfg, state, tiktokToken);
+    } catch (err) {
+      summary(`\nבדיקה/ניקוי נכשלו, לא נמחק כלום: ${err.message}`);
+    }
+    saveState(state);
+  }
+}
+
+let tiktokToken; // set when TikTok is used in this run
+
+/**
+ * Confirms each upload on the platform itself, then trashes the Drive file only when every platform it
+ * belongs on is confirmed. Files the bot trashed a week ago are then deleted for good.
+ */
+async function verifyAndCleanup(cfg, state, ttToken) {
+  if (!cfg.youtube) throw new Error('הניקוי דורש את החיבור לחשבון הגוגל של הרב');
+  const gToken = await googleUserToken(cfg.youtube);
+  const pending = (where) => (d) => state.items[d.id] && requiredFor(state.items[d.id]) && !state.confirmed[d.id]?.[where];
+
+  // YouTube: the video exists and finished processing.
+  for (const d of state.done.yt.filter(pending('yt'))) {
+    if (await youtubeVideoReady(gToken, d.ref)) confirm(state, d.id, 'yt');
+  }
+
+  // Kol HaLashon: the shiur is listed in its folder under the same title.
+  const khPending = state.done.kh.filter(pending('kh'));
+  if (khPending.length && cfg.kh) {
+    const kh = await (await import('./kolhalashon.js')).createKolHalashon(cfg.kh);
+    try {
+      for (const d of khPending) {
+        const item = state.items[d.id];
+        if (await kh.has({ kind: item.kind, title: item.title })) confirm(state, d.id, 'kh');
+      }
+    } finally {
+      await kh.close();
+    }
+  }
+
+  // TikTok: a published video of the same length, posted after the draft was sent.
+  if (state.sent.some(pending('tt'))) {
+    let token = ttToken;
+    if (!token) {
+      const t = await refreshAccessToken(cfg.tiktok);
+      if (t.refreshToken !== cfg.tiktok.refreshToken) writeFileSync('.new_refresh_token', t.refreshToken);
+      token = t.accessToken;
+    }
+    for (const m of matchTikTok(state, await listPublishedVideos(token))) confirm(state, m.id, 'tt');
+  }
+
+  const trashedNow = [];
+  for (const item of readyToTrash(state)) {
+    await trashDriveFile(gToken, item.id);
+    state.trashed.push({ id: item.id, title: item.title, at: new Date().toISOString() });
+    trashedNow.push(item);
+  }
+  const purgedNow = [];
+  for (const t of readyToPurge(state)) {
+    const result = await deleteDriveFile(gToken, t.id);
+    t.purged = result;
+    if (result === 'deleted') purgedNow.push(t);
+  }
+
+  if (trashedNow.length) {
+    const where = (i) => (i.kind === 'old' ? 'טיק טוק' : 'טיק טוק, קול הלשון ויוטיוב');
+    const lines = trashedNow.map((i) => `- ${i.title} (אומת ב: ${where(i)})`);
+    const text = `הסרטונים הבאים אומתו בכל המקומות והועברו לסל המחזור בדרייב.\nאפשר לשחזר אותם מסל המחזור במשך ${7} ימים, ואחר כך הם יימחקו לצמיתות.\n\n${lines.join('\n')}`;
+    summary(`\n## הועברו לסל המחזור בדרייב\n${lines.join('\n')}`);
+    if (cfg.reportEmail) await sendMail(gToken, cfg.reportEmail, `דוח העלאות: ${trashedNow.length} סרטונים עלו לכל המקומות`, text);
+  }
+  if (purgedNow.length) summary(`\n## נמחקו לצמיתות מהדרייב (שבוע אחרי סל המחזור)\n${purgedNow.map((t) => `- ${t.title}`).join('\n')}`);
 }
 
 async function sendToTikTok(cfg, source, state) {
@@ -110,6 +185,7 @@ async function sendToTikTok(cfg, source, state) {
   }
 
   const tokens = await refreshAccessToken(cfg.tiktok);
+  tiktokToken = tokens.accessToken;
   if (tokens.refreshToken !== cfg.tiktok.refreshToken) writeFileSync('.new_refresh_token', tokens.refreshToken);
 
   let sentThisRun = 0;
@@ -134,6 +210,7 @@ async function sendToTikTok(cfg, source, state) {
       queue.shift();
       delete state.attempts[item.id];
       state.sent.push({ id: item.id, kind: item.kind, title: meta.title, source: queueName, at: new Date().toISOString(), publishId });
+      state.items[item.id] ??= { id: item.id, kind: item.kind, title: item.title, duration: item.duration ?? null, everywhere: !!item.everywhere };
       sentThisRun++;
 
       summary(`\n## נשלח לטיוטות בטיק טוק (${queueName === 'fresh' ? 'חדש' : 'ישן'})\n${source.link(item)}\n\nכיתוב להעתקה:\n\`\`\`\n${captionFor(meta)}\n\`\`\``);
@@ -189,7 +266,7 @@ async function sendToDestinations(cfg, source, state) {
             await kh.upload(file, { kind: item.kind, title: item.title });
             ref = cfg.kh.folders[item.kind];
           } else {
-            ytToken ??= await youtubeAccessToken(cfg.youtube);
+            ytToken ??= await googleUserToken(cfg.youtube);
             ref = await uploadToYouTube(ytToken, file, { title: item.title, privacy: cfg.youtube.privacy });
           }
           state.outbox[dest].shift();

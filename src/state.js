@@ -16,6 +16,10 @@ const EMPTY = {
   done: { kh: [], yt: [] }, // { id, at, ref }
   destFailed: { kh: [], yt: [] },
   destAttempts: {}, // "kh:id" -> count
+  items: {}, // id -> { id, kind, title, duration, everywhere } for everything the bot tracks
+  confirmed: {}, // id -> { tt, kh, yt } times the bot itself found the video there
+  ttClaimed: [], // TikTok video ids already matched to a Drive file
+  trashed: [], // { id, title, at, purged }
 };
 
 let currentFile = fileFor('state.json');
@@ -57,7 +61,9 @@ export function enqueueNew(state, { shorts, videos, mishnayot = [], oldOnly = []
     state.initialized = true;
   } else {
     // lists are newest first; publish new uploads in the order they were made
-    const ordered = [...[...freshShorts].reverse(), ...[...freshVideos].reverse(), ...[...freshMishnayot].reverse()];
+    const ordered = [...[...freshShorts].reverse(), ...[...freshVideos].reverse(), ...[...freshMishnayot].reverse()].map(
+      (v) => ({ ...v, everywhere: true }),
+    );
     state.fresh.push(...ordered);
     // Only new uploads go to Kol HaLashon / YouTube: old material is already there.
     for (const d of destinations) state.outbox[d].push(...ordered);
@@ -66,6 +72,8 @@ export function enqueueNew(state, { shorts, videos, mishnayot = [], oldOnly = []
   const freshOld = unseen(oldOnly);
   state.backlog.push(...(order === 'oldest' ? [...freshOld].reverse() : freshOld));
   const added = [...freshShorts, ...freshVideos, ...freshMishnayot, ...freshOld];
+  const everywhere = new Set(state.initialized && state.fresh.length ? state.fresh.filter((v) => v.everywhere).map((v) => v.id) : []);
+  for (const v of added) state.items[v.id] = { id: v.id, kind: v.kind, title: v.title, duration: v.duration ?? null, everywhere: everywhere.has(v.id) };
   state.known.push(...added.map((v) => v.id));
   return added.length;
 }

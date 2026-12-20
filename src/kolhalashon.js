@@ -129,6 +129,15 @@ export async function createKolHalashon(cfg) {
       }
     },
 
+    /** True when a shiur with this exact title is listed in the folder for its kind. */
+    async has({ kind, title }) {
+      await ensureLogin();
+      await page.goto(BANK_URL, { waitUntil: 'networkidle' });
+      await page.getByText(cfg.folders[kind], { exact: true }).first().click();
+      await page.waitForLoadState('networkidle');
+      return (await page.getByText(title, { exact: true }).count()) > 0;
+    },
+
     close: () => browser.close(),
   };
 }
