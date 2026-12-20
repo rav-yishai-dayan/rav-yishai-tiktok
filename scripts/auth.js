@@ -26,6 +26,20 @@ if (cmd === 'url') {
   }).toString();
   console.log('\nOpen this link in a browser logged in to the rav\'s TikTok account:\n');
   console.log(url.toString() + '\n');
+} else if (cmd === 'save' && rawCode) {
+  // Used by the "Connect TikTok account" workflow: writes the token to a file, never to the log.
+  if (!clientSecret) {
+    console.error('TIKTOK_CLIENT_SECRET secret is missing.');
+    process.exit(1);
+  }
+  const { writeFileSync } = await import('node:fs');
+  const json = await exchangeCode({ clientKey, clientSecret, code: decodeURIComponent(rawCode.trim()), redirectUri });
+  if (!String(json.scope || '').includes('video.upload')) {
+    console.error(`Connected, but video.upload was not granted (scopes: ${json.scope}).`);
+    process.exit(1);
+  }
+  writeFileSync('.new_refresh_token', json.refresh_token);
+  console.log(`Connected. Scopes: ${json.scope}`);
 } else if (cmd === 'code' && rawCode) {
   if (!clientSecret) {
     console.error('Set TIKTOK_CLIENT_SECRET too.');
