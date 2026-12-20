@@ -1,0 +1,63 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+
+const FILE = new URL('../state.json', import.meta.url);
+
+const EMPTY = {
+  version: 2,
+  initialized: false,
+  known: [], // every YouTube id ever seen
+  fresh: [], // new uploads, always sent first: { id, kind, title }
+  backlog: [], // older videos, sent only with leftover capacity
+  sent: [], // { id, kind, title, source, at, publishId }
+  skipped: [], // { id, reason, at }
+  failed: [], // gave up after repeated errors: { id, error, at }
+  attempts: {}, // id -> failed attempt count
+};
+
+export function loadState() {
+  if (!existsSync(FILE)) return structuredClone(EMPTY);
+  return { ...structuredClone(EMPTY), ...JSON.parse(readFileSync(FILE, 'utf8')) };
+}
+
+export function saveState(state) {
+  writeFileSync(FILE, JSON.stringify(state, null, 2) + '\n');
+}
+
+/**
+ * First run: everything already on the channel goes to the backlog, ordered per `order`.
+ * Later runs: anything not seen before is a new upload and goes to `fresh`, oldest of them first.
+ */
+export function enqueueNew(state, { shorts, videos }, order) {
+  const known = new Set(state.known);
+  const freshShorts = shorts.filter((v) => !known.has(v.id));
+  const freshVideos = videos.filter((v) => !known.has(v.id));
+
+  if (!state.initialized) {
+    const arrange = (list) => (order === 'oldest' ? [...list].reverse() : list);
+    state.backlog.push(...arrange(freshShorts), ...arrange(freshVideos));
+    state.initialized = true;
+  } else {
+    // channel lists are newest first; publish new uploads in the order they were made
+    state.fresh.push(...[...freshShorts].reverse(), ...[...freshVideos].reverse());
+  }
+  const added = [...freshShorts, ...freshVideos];
+  state.known.push(...added.map((v) => v.id));
+  return added.length;
+}
+
+export function sentInLast24h(state, now = Date.now(), source) {
+  const dayAgo = now - 24 * 60 * 60 * 1000;
+  return state.sent.filter((s) => Date.parse(s.at) > dayAgo && (!source || s.source === source)).length;
+}
+
+/**
+ * Picks the next item: new uploads first (up to maxPerDay),
+ * backlog only while total sends stay under maxPerDay - reserveForNew.
+ */
+export function pickNext(state, { maxPerDay, reserveForNew }, now = Date.now()) {
+  const total = sentInLast24h(state, now);
+  if (total >= maxPerDay) return null;
+  if (state.fresh.length) return { source: 'fresh', item: state.fresh[0] };
+  if (state.backlog.length && total < maxPerDay - reserveForNew) return { source: 'backlog', item: state.backlog[0] };
+  return null;
+}
