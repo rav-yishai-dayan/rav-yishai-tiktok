@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
-const FILE = new URL('../state.json', import.meta.url);
+const fileFor = (name) => new URL(`../${name}`, import.meta.url);
 
 const EMPTY = {
   version: 2,
@@ -14,13 +14,16 @@ const EMPTY = {
   attempts: {}, // id -> failed attempt count
 };
 
-export function loadState() {
-  if (!existsSync(FILE)) return structuredClone(EMPTY);
-  return { ...structuredClone(EMPTY), ...JSON.parse(readFileSync(FILE, 'utf8')) };
+let currentFile = fileFor('state.json');
+
+export function loadState(name = 'state.json') {
+  currentFile = fileFor(name);
+  if (!existsSync(currentFile)) return structuredClone(EMPTY);
+  return { ...structuredClone(EMPTY), ...JSON.parse(readFileSync(currentFile, 'utf8')) };
 }
 
 export function saveState(state) {
-  writeFileSync(FILE, JSON.stringify(state, null, 2) + '\n');
+  writeFileSync(currentFile, JSON.stringify(state, null, 2) + '\n');
 }
 
 /**

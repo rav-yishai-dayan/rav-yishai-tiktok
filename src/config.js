@@ -19,9 +19,16 @@ export function loadConfig() {
   if (!['oldest', 'newest'].includes(order)) throw new Error('BACKLOG_ORDER must be "oldest" or "newest"');
 
   const dryRun = process.env.DRY_RUN === '1';
+  const source = process.env.SOURCE?.trim() || (process.env.DRIVE_FOLDER_ID ? 'drive' : 'youtube');
+  if (!['youtube', 'drive'].includes(source)) throw new Error('SOURCE must be "youtube" or "drive"');
 
   return {
-    channelUrl: required('YT_CHANNEL_URL').replace(/\/+$/, ''),
+    source,
+    channelUrl: source === 'youtube' ? required('YT_CHANNEL_URL').replace(/\/+$/, '') : null,
+    drive:
+      source === 'drive'
+        ? { folderId: required('DRIVE_FOLDER_ID'), saKey: required('GOOGLE_SA_KEY') }
+        : null,
     types,
     order,
     maxPerDay: int('MAX_PER_DAY', 5),

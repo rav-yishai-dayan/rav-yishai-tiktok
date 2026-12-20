@@ -4,7 +4,32 @@ import { join } from 'node:path';
 import { loadConfig } from './config.js';
 import { loadState, saveState, enqueueNew, pickNext, sentInLast24h } from './state.js';
 import { listChannel, fetchMeta, download } from './youtube.js';
+import { createDrive } from './drive.js';
 import { refreshAccessToken, uploadDraft, waitForInbox } from './tiktok.js';
+
+/** Same interface for both sources: list(), meta(item), download(item, file). */
+function createSource(cfg) {
+  if (cfg.source === 'drive') {
+    const drive = createDrive(cfg.drive.saKey);
+    return {
+      stateFile: 'state-drive.json',
+      // Everything dropped in the folder is meant to go out, so treat it all as new.
+      allNew: true,
+      list: async () => ({ shorts: await drive.listFolder(cfg.drive.folderId), videos: [] }),
+      meta: async (item) => ({ title: item.title, description: '', duration: item.duration ?? null }),
+      download: (item, file) => drive.download(item.id, file),
+      link: (item) => `https://drive.google.com/file/d/${item.id}/view`,
+    };
+  }
+  return {
+    stateFile: 'state.json',
+    allNew: false,
+    list: () => listChannel(cfg.channelUrl, cfg.types),
+    meta: (item) => fetchMeta(item.id),
+    download: (item, file) => download(item.id, file),
+    link: (item) => `https://youtu.be/${item.id}`,
+  };
+}
 
 const MAX_ATTEMPTS = 3;
 
@@ -20,10 +45,11 @@ function captionFor(meta) {
 
 async function main() {
   const cfg = loadConfig();
-  const state = loadState();
+  const source = createSource(cfg);
+  const state = loadState(source.stateFile);
+  if (source.allNew) state.initialized = true;
 
-  const channel = await listChannel(cfg.channelUrl, cfg.types);
-  const added = enqueueNew(state, channel, cfg.order);
+  const added = enqueueNew(state, await source.list(), cfg.order);
   summary(`## סטטוס\n- חדשים שזוהו בריצה: ${added}\n- בתור חדשים: ${state.fresh.length}\n- בתור ישנים: ${state.backlog.length}\n- נשלחו ב-24 שעות: ${sentInLast24h(state)}/${cfg.maxPerDay}`);
 
   if (cfg.dryRun) {
@@ -44,12 +70,12 @@ async function main() {
 
   let sentThisRun = 0;
   for (let pick = next; pick && sentThisRun < cfg.maxPerRun; pick = pickNext(state, cfg)) {
-    const { source, item } = pick;
-    const queue = state[source];
+    const { source: queueName, item } = pick;
+    const queue = state[queueName];
     const file = join(tmpdir(), `${item.id}.mp4`);
 
     try {
-      const meta = await fetchMeta(item.id);
+      const meta = await source.meta(item);
       if (cfg.maxDurationSec && meta.duration && meta.duration > cfg.maxDurationSec) {
         queue.shift();
         state.skipped.push({ id: item.id, reason: `duration ${meta.duration}s`, at: new Date().toISOString() });
@@ -57,16 +83,16 @@ async function main() {
         continue;
       }
 
-      await download(item.id, file);
+      await source.download(item, file);
       const publishId = await uploadDraft(tokens.accessToken, file);
       await waitForInbox(tokens.accessToken, publishId);
 
       queue.shift();
       delete state.attempts[item.id];
-      state.sent.push({ id: item.id, kind: item.kind, title: meta.title, source, at: new Date().toISOString(), publishId });
+      state.sent.push({ id: item.id, kind: item.kind, title: meta.title, source: queueName, at: new Date().toISOString(), publishId });
       sentThisRun++;
 
-      summary(`\n## נשלח לטיוטות בטיק טוק (${source === 'fresh' ? 'חדש' : 'ישן'})\nhttps://youtu.be/${item.id}\n\nכיתוב להעתקה:\n\`\`\`\n${captionFor(meta)}\n\`\`\``);
+      summary(`\n## נשלח לטיוטות בטיק טוק (${queueName === 'fresh' ? 'חדש' : 'ישן'})\n${source.link(item)}\n\nכיתוב להעתקה:\n\`\`\`\n${captionFor(meta)}\n\`\`\``);
     } catch (err) {
       if (err.isThrottle) {
         summary(`\nטיק טוק ביקשה להאט (${err.code}). ננסה בריצה הבאה.`);
