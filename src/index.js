@@ -6,6 +6,7 @@ import { loadState, saveState, enqueueNew, pickNext, sentInLast24h } from './sta
 import { listChannel, fetchMeta, download } from './youtube.js';
 import { createDrive } from './drive.js';
 import { refreshAccessToken, uploadDraft, waitForInbox } from './tiktok.js';
+import { youtubeAccessToken, uploadToYouTube } from './youtube-upload.js';
 
 /** Same interface for both sources: list(), meta(item), download(item, file). */
 function createSource(cfg) {
@@ -15,17 +16,26 @@ function createSource(cfg) {
       stateFile: 'state-drive.json',
       // Files already in the folders on the first run are old material; anything added later is new.
       allNew: false,
-      list: async () => ({
-        shorts: await drive.listFolder(cfg.drive.shortsFolderId, 'short'),
-        videos: cfg.drive.lessonsFolderId ? await drive.listFolder(cfg.drive.lessonsFolderId, 'video') : [],
-      }),
+      list: async () => {
+        const folder = (id, kind) => (id ? drive.listFolder(id, kind) : []);
+        return {
+          shorts: await folder(cfg.drive.shortsFolderId, 'short'),
+          videos: await folder(cfg.drive.lessonsFolderId, 'video'),
+          mishnayot: await folder(cfg.drive.mishnayotFolderId, 'mishna'),
+          oldOnly: await folder(cfg.drive.oldOnlyFolderId, 'old'),
+        };
+      },
       meta: async (item) => ({ title: item.title, description: '', duration: item.duration ?? null }),
       download: (item, file) => drive.download(item.id, file),
       link: (item) => `https://drive.google.com/file/d/${item.id}/view`,
       describe: async () => {
-        const shorts = await drive.folderName(cfg.drive.shortsFolderId);
-        const lessons = cfg.drive.lessonsFolderId ? await drive.folderName(cfg.drive.lessonsFolderId) : '(לא הוגדרה)';
-        return `תיקיית שורטים: "${shorts}" | תיקיית שיעורים: "${lessons}"`;
+        const name = async (id) => (id ? `"${await drive.folderName(id)}"` : '(לא הוגדרה)');
+        return [
+          `שורטים: ${await name(cfg.drive.shortsFolderId)}`,
+          `שיעורים: ${await name(cfg.drive.lessonsFolderId)}`,
+          `משניות: ${await name(cfg.drive.mishnayotFolderId)}`,
+          `ישנים לטיקטוק בלבד: ${await name(cfg.drive.oldOnlyFolderId)}`,
+        ].join(' | ');
       },
     };
   }
@@ -58,8 +68,24 @@ async function main() {
   if (source.allNew) state.initialized = true;
 
   if (source.describe) summary(`### ${await source.describe()}\n`);
-  const added = enqueueNew(state, await source.list(), cfg.order);
-  summary(`## סטטוס\n- חדשים שזוהו בריצה: ${added}\n- בתור חדשים: ${state.fresh.length}\n- בתור ישנים: ${state.backlog.length}\n- נשלחו ב-24 שעות: ${sentInLast24h(state)}/${cfg.maxPerDay}`);
+  // New Drive uploads are queued for Kol HaLashon and YouTube even before those are connected,
+  // so nothing uploaded in the meantime is missed.
+  const added = enqueueNew(state, await source.list(), cfg.order, cfg.source === 'drive' ? ['kh', 'yt'] : []);
+  summary(`## סטטוס\n- חדשים שזוהו בריצה: ${added}\n- בתור חדשים: ${state.fresh.length}\n- בתור ישנים: ${state.backlog.length}\n- נשלחו ב-24 שעות: ${sentInLast24h(state)}/${cfg.maxPerDay}\n- ממתינים לקול הלשון: ${state.outbox.kh.length}${cfg.kh ? '' : ' (לא מחובר)'}\n- ממתינים ליוטיוב: ${state.outbox.yt.length}${cfg.youtube ? '' : ' (לא מחובר)'}`);
+
+  if (process.env.KH_PROBE === '1') {
+    if (!cfg.kh) throw new Error('KH_PROBE needs KH_USER and KH_PASSWORD');
+    const { createKolHalashon } = await import('./kolhalashon.js');
+    const kh = await createKolHalashon(cfg.kh);
+    try {
+      await kh.probe();
+      summary('\nבדיקת קול הלשון: נכנסתי ופתחתי את טופס ההעלאה בלי לשלוח. הצילומים ב-artifact בשם kh-debug.');
+    } finally {
+      await kh.close();
+    }
+    saveState(state);
+    return;
+  }
 
   if (cfg.dryRun) {
     summary('\nDRY_RUN: לא נשלח כלום לטיק טוק.');
@@ -67,10 +93,19 @@ async function main() {
     return;
   }
 
+  try {
+    await sendToTikTok(cfg, source, state);
+  } finally {
+    saveState(state);
+  }
+  await sendToDestinations(cfg, source, state);
+  saveState(state);
+}
+
+async function sendToTikTok(cfg, source, state) {
   const next = pickNext(state, cfg);
   if (!next) {
-    summary('\nאין מה לשלוח כרגע (התור ריק או שהמכסה היומית מלאה).');
-    saveState(state);
+    summary('\nטיק טוק: אין מה לשלוח כרגע (התור ריק או שהמכסה היומית מלאה).');
     return;
   }
 
@@ -120,8 +155,64 @@ async function main() {
       rmSync(file, { force: true });
     }
   }
+}
 
-  saveState(state);
+const DEST_NAMES = { kh: 'קול הלשון', yt: 'יוטיוב' };
+
+/** New uploads go to Kol HaLashon and YouTube too; an error there never blocks TikTok or the other one. */
+async function sendToDestinations(cfg, source, state) {
+  const work = [cfg.kh && 'kh', cfg.youtube && 'yt'].filter((d) => d && state.outbox[d].length);
+  if (!work.length) return;
+
+  let kh;
+  let ytToken;
+  const files = new Map();
+  const fileFor = async (item) => {
+    if (!files.has(item.id)) {
+      const file = join(tmpdir(), `dest-${item.id}.mp4`);
+      await source.download(item, file);
+      files.set(item.id, file);
+    }
+    return files.get(item.id);
+  };
+
+  try {
+    for (const dest of work) {
+      for (let n = 0; n < cfg.destPerRun && state.outbox[dest].length; n++) {
+        const item = state.outbox[dest][0];
+        const key = `${dest}:${item.id}`;
+        try {
+          const file = await fileFor(item);
+          let ref;
+          if (dest === 'kh') {
+            if (!kh) kh = await (await import('./kolhalashon.js')).createKolHalashon(cfg.kh);
+            await kh.upload(file, { kind: item.kind, title: item.title });
+            ref = cfg.kh.folders[item.kind];
+          } else {
+            ytToken ??= await youtubeAccessToken(cfg.youtube);
+            ref = await uploadToYouTube(ytToken, file, { title: item.title, privacy: cfg.youtube.privacy });
+          }
+          state.outbox[dest].shift();
+          delete state.destAttempts[key];
+          state.done[dest].push({ id: item.id, title: item.title, at: new Date().toISOString(), ref });
+          summary(`\n## עלה ל${DEST_NAMES[dest]}\n${item.title}${dest === 'yt' ? `\nhttps://youtu.be/${ref}` : ` (תיקייה: ${ref})`}`);
+        } catch (err) {
+          const attempts = (state.destAttempts[key] || 0) + 1;
+          state.destAttempts[key] = attempts;
+          summary(`\nשגיאה ב${DEST_NAMES[dest]} עבור "${item.title}" (ניסיון ${attempts}/${MAX_ATTEMPTS}): ${err.message}`);
+          if (attempts >= MAX_ATTEMPTS) {
+            state.outbox[dest].shift();
+            delete state.destAttempts[key];
+            state.destFailed[dest].push({ id: item.id, title: item.title, error: err.message, at: new Date().toISOString() });
+          }
+          break; // next destination; retry this one next run
+        }
+      }
+    }
+  } finally {
+    if (kh) await kh.close();
+    for (const f of files.values()) rmSync(f, { force: true });
+  }
 }
 
 main().catch((err) => {

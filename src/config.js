@@ -30,6 +30,8 @@ export function loadConfig() {
         ? {
             shortsFolderId: required('DRIVE_FOLDER_ID'),
             lessonsFolderId: process.env.DRIVE_LESSONS_FOLDER_ID?.trim() || null,
+            mishnayotFolderId: process.env.DRIVE_MISHNAYOT_FOLDER_ID?.trim() || null,
+            oldOnlyFolderId: process.env.DRIVE_OLD_FOLDER_ID?.trim() || null, // "ישנים לטיקטוק בלבד"
             saKey: required('GOOGLE_SA_KEY'),
           }
         : null,
@@ -40,6 +42,29 @@ export function loadConfig() {
     reserveForNew: int('RESERVE_FOR_NEW', 2), // daily slots the backlog may not use
     maxDurationSec: int('MAX_DURATION_SEC', 0), // 0 = no limit
     dryRun,
+    // Kol HaLashon: on when its login is set. Folder names as shown in the rav's Torah Bank.
+    kh: process.env.KH_USER?.trim()
+      ? {
+          user: required('KH_USER'),
+          password: required('KH_PASSWORD'),
+          folders: {
+            short: process.env.KH_FOLDER_SHORTS?.trim() || 'Daily Chizuk',
+            video: process.env.KH_FOLDER_LESSONS?.trim() || 'שיעורים כלליים',
+            mishna: process.env.KH_FOLDER_MISHNAYOT?.trim() || 'משנה',
+          },
+          notify: process.env.KH_NOTIFY !== '0',
+        }
+      : null,
+    // YouTube: on when its OAuth refresh token is set.
+    youtube: process.env.YT_REFRESH_TOKEN?.trim()
+      ? {
+          clientId: required('YT_CLIENT_ID'),
+          clientSecret: required('YT_CLIENT_SECRET'),
+          refreshToken: required('YT_REFRESH_TOKEN'),
+          privacy: process.env.YT_PRIVACY?.trim() || 'public',
+        }
+      : null,
+    destPerRun: int('DEST_PER_RUN', 2),
     tiktok: dryRun
       ? null
       : {

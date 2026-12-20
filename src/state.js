@@ -12,6 +12,10 @@ const EMPTY = {
   skipped: [], // { id, reason, at }
   failed: [], // gave up after repeated errors: { id, error, at }
   attempts: {}, // id -> failed attempt count
+  outbox: { kh: [], yt: [] }, // new uploads waiting for Kol HaLashon / YouTube
+  done: { kh: [], yt: [] }, // { id, at, ref }
+  destFailed: { kh: [], yt: [] },
+  destAttempts: {}, // "kh:id" -> count
 };
 
 let currentFile = fileFor('state.json');
@@ -19,20 +23,20 @@ let currentFile = fileFor('state.json');
 export function loadState(name = 'state.json') {
   currentFile = fileFor(name);
   if (!existsSync(currentFile)) return structuredClone(EMPTY);
-  return { ...structuredClone(EMPTY), ...JSON.parse(readFileSync(currentFile, 'utf8')) };
+  const loaded = { ...structuredClone(EMPTY), ...JSON.parse(readFileSync(currentFile, 'utf8')) };
+  for (const k of ['outbox', 'done', 'destFailed']) loaded[k] = { kh: [], yt: [], ...loaded[k] };
+  return loaded;
 }
 
 export function saveState(state) {
   writeFileSync(currentFile, JSON.stringify(state, null, 2) + '\n');
 }
 
-/** a1, b1, a2, b2, ... so old shorts and old lessons alternate. */
-function interleave(a, b) {
+/** a1, b1, c1, a2, b2, c2, ... so the kinds of old material alternate. */
+export function interleave(...lists) {
   const out = [];
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    if (i < a.length) out.push(a[i]);
-    if (i < b.length) out.push(b[i]);
-  }
+  const longest = Math.max(0, ...lists.map((l) => l.length));
+  for (let i = 0; i < longest; i++) for (const l of lists) if (i < l.length) out.push(l[i]);
   return out;
 }
 
@@ -40,20 +44,28 @@ function interleave(a, b) {
  * First run: everything already on the channel goes to the backlog, ordered per `order`.
  * Later runs: anything not seen before is a new upload and goes to `fresh`, oldest of them first.
  */
-export function enqueueNew(state, { shorts, videos }, order) {
+export function enqueueNew(state, { shorts, videos, mishnayot = [], oldOnly = [] }, order, destinations = []) {
   const known = new Set(state.known);
-  const freshShorts = shorts.filter((v) => !known.has(v.id));
-  const freshVideos = videos.filter((v) => !known.has(v.id));
+  const unseen = (list) => list.filter((v) => !known.has(v.id));
+  const freshShorts = unseen(shorts);
+  const freshVideos = unseen(videos);
+  const freshMishnayot = unseen(mishnayot);
 
   if (!state.initialized) {
     const arrange = (list) => (order === 'oldest' ? [...list].reverse() : list);
-    state.backlog.push(...interleave(arrange(freshShorts), arrange(freshVideos)));
+    state.backlog.push(...interleave(arrange(freshShorts), arrange(freshVideos), arrange(freshMishnayot)));
     state.initialized = true;
   } else {
-    // channel lists are newest first; publish new uploads in the order they were made
-    state.fresh.push(...[...freshShorts].reverse(), ...[...freshVideos].reverse());
+    // lists are newest first; publish new uploads in the order they were made
+    const ordered = [...[...freshShorts].reverse(), ...[...freshVideos].reverse(), ...[...freshMishnayot].reverse()];
+    state.fresh.push(...ordered);
+    // Only new uploads go to Kol HaLashon / YouTube: old material is already there.
+    for (const d of destinations) state.outbox[d].push(...ordered);
   }
-  const added = [...freshShorts, ...freshVideos];
+  // Old material added on purpose: TikTok only (as old material), never Kol HaLashon / YouTube.
+  const freshOld = unseen(oldOnly);
+  state.backlog.push(...(order === 'oldest' ? [...freshOld].reverse() : freshOld));
+  const added = [...freshShorts, ...freshVideos, ...freshMishnayot, ...freshOld];
   state.known.push(...added.map((v) => v.id));
   return added.length;
 }
