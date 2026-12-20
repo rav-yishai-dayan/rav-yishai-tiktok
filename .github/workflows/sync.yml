@@ -1,4 +1,4 @@
-name: YouTube to TikTok drafts
+name: Drive to TikTok, Kol HaLashon and YouTube
 
 on:
   schedule:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -37,12 +37,20 @@ jobs:
             echo "YT_COOKIES_FILE=$RUNNER_TEMP/cookies.txt" >> "$GITHUB_ENV"
           fi
 
+      - name: Install browser for Kol HaLashon
+        if: ${{ vars.KH_USER != '' || vars.KH_PROBE == '1' }}
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+
       - name: Sync
         env:
           SOURCE: ${{ vars.SOURCE }}
           YT_CHANNEL_URL: ${{ vars.YT_CHANNEL_URL }}
           DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID }}
           DRIVE_LESSONS_FOLDER_ID: ${{ vars.DRIVE_LESSONS_FOLDER_ID }}
+          DRIVE_MISHNAYOT_FOLDER_ID: ${{ vars.DRIVE_MISHNAYOT_FOLDER_ID }}
+          DRIVE_OLD_FOLDER_ID: ${{ vars.DRIVE_OLD_FOLDER_ID }}
           GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
           CONTENT_TYPES: ${{ vars.CONTENT_TYPES }}
           BACKLOG_ORDER: ${{ vars.BACKLOG_ORDER }}
@@ -54,7 +62,27 @@ jobs:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          KH_USER: ${{ vars.KH_USER }}
+          KH_PASSWORD: ${{ secrets.KH_PASSWORD }}
+          KH_PROBE: ${{ vars.KH_PROBE }}
+          KH_NOTIFY: ${{ vars.KH_NOTIFY }}
+          KH_FOLDER_SHORTS: ${{ vars.KH_FOLDER_SHORTS }}
+          KH_FOLDER_LESSONS: ${{ vars.KH_FOLDER_LESSONS }}
+          KH_FOLDER_MISHNAYOT: ${{ vars.KH_FOLDER_MISHNAYOT }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+          DEST_PER_RUN: ${{ vars.DEST_PER_RUN }}
         run: node src/index.js
+
+      - name: Keep Kol HaLashon screenshots
+        if: always() && hashFiles('kh-debug/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: kh-debug
+          path: kh-debug/
+          retention-days: 7
 
       - name: Save rotated TikTok token
         if: always() && hashFiles('.new_refresh_token') != ''
