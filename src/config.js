@@ -27,7 +27,11 @@ export function loadConfig() {
     channelUrl: source === 'youtube' ? required('YT_CHANNEL_URL').replace(/\/+$/, '') : null,
     drive:
       source === 'drive'
-        ? { folderId: required('DRIVE_FOLDER_ID'), saKey: required('GOOGLE_SA_KEY') }
+        ? {
+            shortsFolderId: required('DRIVE_FOLDER_ID'),
+            lessonsFolderId: process.env.DRIVE_LESSONS_FOLDER_ID?.trim() || null,
+            saKey: required('GOOGLE_SA_KEY'),
+          }
         : null,
     types,
     order,

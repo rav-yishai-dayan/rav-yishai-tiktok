@@ -26,6 +26,16 @@ export function saveState(state) {
   writeFileSync(currentFile, JSON.stringify(state, null, 2) + '\n');
 }
 
+/** a1, b1, a2, b2, ... so old shorts and old lessons alternate. */
+function interleave(a, b) {
+  const out = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (i < a.length) out.push(a[i]);
+    if (i < b.length) out.push(b[i]);
+  }
+  return out;
+}
+
 /**
  * First run: everything already on the channel goes to the backlog, ordered per `order`.
  * Later runs: anything not seen before is a new upload and goes to `fresh`, oldest of them first.
@@ -37,7 +47,7 @@ export function enqueueNew(state, { shorts, videos }, order) {
 
   if (!state.initialized) {
     const arrange = (list) => (order === 'oldest' ? [...list].reverse() : list);
-    state.backlog.push(...arrange(freshShorts), ...arrange(freshVideos));
+    state.backlog.push(...interleave(arrange(freshShorts), arrange(freshVideos)));
     state.initialized = true;
   } else {
     // channel lists are newest first; publish new uploads in the order they were made
@@ -55,12 +65,13 @@ export function sentInLast24h(state, now = Date.now(), source) {
 
 /**
  * Picks the next item: new uploads first (up to maxPerDay),
- * backlog only while total sends stay under maxPerDay - reserveForNew.
+ * old material up to (maxPerDay - reserveForNew) per day, never above maxPerDay in total.
  */
 export function pickNext(state, { maxPerDay, reserveForNew }, now = Date.now()) {
   const total = sentInLast24h(state, now);
   if (total >= maxPerDay) return null;
   if (state.fresh.length) return { source: 'fresh', item: state.fresh[0] };
-  if (state.backlog.length && total < maxPerDay - reserveForNew) return { source: 'backlog', item: state.backlog[0] };
+  const backlogSent = sentInLast24h(state, now, 'backlog');
+  if (state.backlog.length && backlogSent < maxPerDay - reserveForNew) return { source: 'backlog', item: state.backlog[0] };
   return null;
 }

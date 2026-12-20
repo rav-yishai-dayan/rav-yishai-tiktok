@@ -13,9 +13,12 @@ function createSource(cfg) {
     const drive = createDrive(cfg.drive.saKey);
     return {
       stateFile: 'state-drive.json',
-      // Everything dropped in the folder is meant to go out, so treat it all as new.
-      allNew: true,
-      list: async () => ({ shorts: await drive.listFolder(cfg.drive.folderId), videos: [] }),
+      // Files already in the folders on the first run are old material; anything added later is new.
+      allNew: false,
+      list: async () => ({
+        shorts: await drive.listFolder(cfg.drive.shortsFolderId, 'short'),
+        videos: cfg.drive.lessonsFolderId ? await drive.listFolder(cfg.drive.lessonsFolderId, 'video') : [],
+      }),
       meta: async (item) => ({ title: item.title, description: '', duration: item.duration ?? null }),
       download: (item, file) => drive.download(item.id, file),
       link: (item) => `https://drive.google.com/file/d/${item.id}/view`,

@@ -42,7 +42,7 @@ export function createDrive(saKeyJson) {
 
   return {
     /** Video files in the folder, newest first. */
-    async listFolder(folderId) {
+    async listFolder(folderId, kind = 'short') {
       const files = [];
       let pageToken = '';
       do {
@@ -60,7 +60,7 @@ export function createDrive(saKeyJson) {
 
       return files.map((f) => ({
         id: f.id,
-        kind: 'short',
+        kind,
         title: f.name.replace(/\.[^.]+$/, ''),
         duration: f.videoMediaMetadata?.durationMillis ? Number(f.videoMediaMetadata.durationMillis) / 1000 : null,
       }));
