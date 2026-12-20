@@ -74,6 +74,8 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
           DEST_PER_RUN: ${{ vars.DEST_PER_RUN }}
+          CLEANUP: ${{ vars.CLEANUP }}
+          REPORT_EMAIL: ${{ vars.REPORT_EMAIL }}
         run: node src/index.js
 
       - name: Keep Kol HaLashon screenshots

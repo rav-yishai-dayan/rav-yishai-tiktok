@@ -1,0 +1,44 @@
+name: Connect Google account (YouTube, Drive, email)
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: 'The code shown on the page after approving in Google'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hide the code in logs
+        run: |
+          CODE=$(jq -r '.inputs.code' "$GITHUB_EVENT_PATH")
+          echo "::add-mask::$CODE"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Exchange code for a refresh token
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        run: node scripts/google-auth.js save "$(jq -r '.inputs.code' "$GITHUB_EVENT_PATH")"
+
+      - name: Save it as the YT_REFRESH_TOKEN secret
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::GH_PAT secret is missing, so the token can't be saved."
+            exit 1
+          fi
+          gh secret set YT_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < .new_google_token
+          rm -f .new_google_token
+          echo "Google account connected and saved."
