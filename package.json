@@ -1,0 +1,14 @@
+{
+  "name": "rav-yishai-tiktok",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sends new YouTube uploads to TikTok as inbox drafts",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "sync": "node src/index.js",
+    "auth:url": "node scripts/auth.js url",
+    "auth:code": "node scripts/auth.js code",
+    "test": "node --test"
+  }
+}
