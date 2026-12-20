@@ -4,7 +4,7 @@ import { enqueueNew, pickNext, loadState } from '../src/state.js';
 import { planChunks } from '../src/tiktok.js';
 
 const MB = 1024 * 1024;
-const empty = () => ({ initialized: false, known: [], fresh: [], backlog: [], sent: [], skipped: [], failed: [], attempts: {} });
+const empty = () => loadState('nonexistent-test-state.json');
 const v = (id) => ({ id, kind: 'short', title: id });
 const limits = { maxPerDay: 5, reserveForNew: 2 };
 const sentAt = (n, source) => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, source, at: new Date().toISOString() }));
@@ -81,4 +81,57 @@ test('new uploads go to the Kol HaLashon and YouTube outbox, old material does n
   assert.deepEqual(s.outbox.yt.map((i) => i.id), ['n1', 'm1']);
   assert.deepEqual(s.fresh.map((i) => i.id), ['n1', 'm1']);
   assert.ok(s.backlog.some((i) => i.id === 'x1'), 'old-only folder goes to the TikTok backlog');
+});
+
+import { requiredFor, readyToTrash, readyToPurge, matchTikTok, confirm } from '../src/cleanup.js';
+
+function cleanupState() {
+  const s = loadState('nonexistent-test-state.json');
+  s.items = {
+    a: { id: 'a', kind: 'short', title: 'A', duration: 60, everywhere: true },
+    b: { id: 'b', kind: 'old', title: 'B', duration: 90 },
+    c: { id: 'c', kind: 'short', title: 'C', duration: 30 }, // was in the folder from the start
+  };
+  return s;
+}
+
+test('nothing is deleted until every platform is confirmed', () => {
+  const s = cleanupState();
+  assert.equal(requiredFor(s.items.c), null);
+  confirm(s, 'a', 'tt');
+  confirm(s, 'a', 'kh');
+  assert.deepEqual(readyToTrash(s).map((i) => i.id), []);
+  confirm(s, 'a', 'yt');
+  confirm(s, 'c', 'tt');
+  confirm(s, 'c', 'kh');
+  confirm(s, 'c', 'yt');
+  assert.deepEqual(readyToTrash(s).map((i) => i.id), ['a'], 'original material is never deleted');
+  confirm(s, 'b', 'tt');
+  assert.deepEqual(readyToTrash(s).map((i) => i.id).sort(), ['a', 'b']);
+});
+
+test('permanent delete only a week after trashing', () => {
+  const s = cleanupState();
+  const now = Date.parse('2027-01-10T00:00:00Z');
+  s.trashed = [
+    { id: 'a', at: '2027-01-02T00:00:00Z' },
+    { id: 'b', at: '2027-01-05T00:00:00Z' },
+  ];
+  assert.deepEqual(readyToPurge(s, now).map((t) => t.id), ['a']);
+});
+
+test('TikTok match needs same length, posted after sending, each video once', () => {
+  const s = cleanupState();
+  s.sent = [
+    { id: 'a', at: '2027-01-01T10:00:00Z' },
+    { id: 'b', at: '2027-01-01T10:00:00Z' },
+  ];
+  const t = (iso) => Date.parse(iso) / 1000;
+  const published = [
+    { id: 'v-old', create_time: t('2026-12-01T00:00:00Z'), duration: 60 }, // before sending
+    { id: 'v1', create_time: t('2027-01-01T12:00:00Z'), duration: 61 },
+    { id: 'v2', create_time: t('2027-01-01T12:05:00Z'), duration: 45 }, // wrong length for both
+  ];
+  assert.deepEqual(matchTikTok(s, published), [{ id: 'a', tiktokId: 'v1' }]);
+  assert.deepEqual(matchTikTok(s, published), [], 'v1 cannot be matched twice');
 });
