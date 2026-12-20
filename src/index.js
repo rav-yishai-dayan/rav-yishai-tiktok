@@ -22,6 +22,11 @@ function createSource(cfg) {
       meta: async (item) => ({ title: item.title, description: '', duration: item.duration ?? null }),
       download: (item, file) => drive.download(item.id, file),
       link: (item) => `https://drive.google.com/file/d/${item.id}/view`,
+      describe: async () => {
+        const shorts = await drive.folderName(cfg.drive.shortsFolderId);
+        const lessons = cfg.drive.lessonsFolderId ? await drive.folderName(cfg.drive.lessonsFolderId) : '(לא הוגדרה)';
+        return `תיקיית שורטים: "${shorts}" | תיקיית שיעורים: "${lessons}"`;
+      },
     };
   }
   return {
@@ -52,6 +57,7 @@ async function main() {
   const state = loadState(source.stateFile);
   if (source.allNew) state.initialized = true;
 
+  if (source.describe) summary(`### ${await source.describe()}\n`);
   const added = enqueueNew(state, await source.list(), cfg.order);
   summary(`## סטטוס\n- חדשים שזוהו בריצה: ${added}\n- בתור חדשים: ${state.fresh.length}\n- בתור ישנים: ${state.backlog.length}\n- נשלחו ב-24 שעות: ${sentInLast24h(state)}/${cfg.maxPerDay}`);
 

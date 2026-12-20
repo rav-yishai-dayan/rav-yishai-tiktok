@@ -41,6 +41,11 @@ export function createDrive(saKeyJson) {
   }
 
   return {
+    async folderName(folderId) {
+      const f = await (await api(`/files/${folderId}?fields=name&supportsAllDrives=true`)).json();
+      return f.name;
+    },
+
     /** Video files in the folder, newest first. */
     async listFolder(folderId, kind = 'short') {
       const files = [];
