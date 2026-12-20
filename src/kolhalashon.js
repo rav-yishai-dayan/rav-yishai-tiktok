@@ -40,13 +40,16 @@ async function dumpForms(page, name) {
 }
 
 async function login(page, { user, password }) {
-  await page.goto(LOGIN_URL, { waitUntil: 'networkidle' });
+  await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  // The sign-in page is a web app: wait for its form instead of for the network to go quiet.
+  await page.getByLabel('קוד משתמש').waitFor({ timeout: 60000 });
   await page.getByLabel('קוד משתמש').fill(user);
   await page.getByLabel('סיסמה').fill(password);
   await page.getByRole('button', { name: 'כניסה', exact: true }).last().click();
   await page.waitForURL(/personalArea|home/i, { timeout: 30000 }).catch(() => {});
-  await page.goto(BANK_URL, { waitUntil: 'networkidle' });
-  if (!(await page.getByText('Upload New Shiur').count())) {
+  await page.goto(BANK_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  const inBank = await page.getByText('Upload New Shiur').first().waitFor({ timeout: 45000 }).then(() => true, () => false);
+  if (!inBank) {
     await shot(page, 'login-failed');
     throw new Error('Kol HaLashon: sign-in did not reach the Torah Bank (see kh-debug screenshots)');
   }
@@ -55,7 +58,7 @@ async function login(page, { user, password }) {
 async function openUploadForm(page, folder) {
   // The folder tree on the left; the folder names are the ones in the rav's Torah Bank.
   await page.getByText(folder, { exact: true }).first().click();
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
   await page.getByText('Upload New Shiur', { exact: true }).first().click();
   await page.getByText('Recorded File', { exact: true }).first().click();
   await page.getByText('Shiur Title in Hebrew').first().waitFor({ timeout: 20000 });
@@ -82,7 +85,7 @@ export async function createKolHalashon(cfg) {
         await shot(page, 'bank');
         await dumpForms(page, 'bank');
         for (const [kind, folder] of Object.entries(cfg.folders)) {
-          await page.goto(BANK_URL, { waitUntil: 'networkidle' });
+          await page.goto(BANK_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
           try {
             await openUploadForm(page, folder);
             await shot(page, `form-${kind}`);
@@ -104,7 +107,7 @@ export async function createKolHalashon(cfg) {
       if (!folder) throw new Error(`Kol HaLashon: no folder for kind "${kind}"`);
       try {
         await ensureLogin();
-        await page.goto(BANK_URL, { waitUntil: 'networkidle' });
+        await page.goto(BANK_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
         await openUploadForm(page, folder);
 
         const field = (label) => page.locator(`xpath=//*[normalize-space()="${label}"]/following::input[1]`).first();
@@ -132,9 +135,9 @@ export async function createKolHalashon(cfg) {
     /** True when a shiur with this exact title is listed in the folder for its kind. */
     async has({ kind, title }) {
       await ensureLogin();
-      await page.goto(BANK_URL, { waitUntil: 'networkidle' });
+      await page.goto(BANK_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.getByText(cfg.folders[kind], { exact: true }).first().click();
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
       return (await page.getByText(title, { exact: true }).count()) > 0;
     },
 
