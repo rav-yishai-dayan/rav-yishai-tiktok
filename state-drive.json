@@ -1,0 +1,48 @@
+{
+  "version": 2,
+  "initialized": true,
+  "known": [
+    "1aOEm1KbPWTIybXNedtJf7Dq3bMIvE6es",
+    "1jHmrdjzx3ovRsx1f8wocT8isY57V56dE",
+    "1tIuFoeQSkRneZFRZkQHtRq3MYtuFlwz3",
+    "1X5s9pQpr3-wt9ZiXLdV5BkZQ5hJW4HIU",
+    "1tsHToXYcBsXTbMHQ45KvOCaBCjdbse7A"
+  ],
+  "fresh": [],
+  "backlog": [
+    {
+      "id": "1tsHToXYcBsXTbMHQ45KvOCaBCjdbse7A",
+      "kind": "short",
+      "title": "איזה יצר היה לרבינו הקדוש ואיך הוא השתמש בו לעבודת השם לרגל הילולת רבי יהודה הנשיא",
+      "duration": 147.56
+    },
+    {
+      "id": "1X5s9pQpr3-wt9ZiXLdV5BkZQ5hJW4HIU",
+      "kind": "short",
+      "title": "איך אפשר להינצל מעבירה",
+      "duration": 101.7
+    },
+    {
+      "id": "1tIuFoeQSkRneZFRZkQHtRq3MYtuFlwz3",
+      "kind": "short",
+      "title": "איך תשובה מצילה ממזל רע האבן עזרא",
+      "duration": 151.319
+    },
+    {
+      "id": "1jHmrdjzx3ovRsx1f8wocT8isY57V56dE",
+      "kind": "short",
+      "title": "איך זוכים לבנים תלמידי חכמים",
+      "duration": 72.92
+    },
+    {
+      "id": "1aOEm1KbPWTIybXNedtJf7Dq3bMIvE6es",
+      "kind": "short",
+      "title": "ד מזלות יחיד  וציבור",
+      "duration": null
+    }
+  ],
+  "sent": [],
+  "skipped": [],
+  "failed": [],
+  "attempts": {}
+}
