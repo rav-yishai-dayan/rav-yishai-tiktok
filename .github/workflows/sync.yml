@@ -1,0 +1,75 @@
+name: YouTube to TikTok drafts
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tiktok-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install yt-dlp and ffmpeg
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pipx install yt-dlp
+
+      - name: Write YouTube cookies (optional)
+        env:
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+        run: |
+          if [ -n "$YT_COOKIES" ]; then
+            printf '%s' "$YT_COOKIES" > "$RUNNER_TEMP/cookies.txt"
+            echo "YT_COOKIES_FILE=$RUNNER_TEMP/cookies.txt" >> "$GITHUB_ENV"
+          fi
+
+      - name: Sync
+        env:
+          YT_CHANNEL_URL: ${{ vars.YT_CHANNEL_URL }}
+          CONTENT_TYPES: ${{ vars.CONTENT_TYPES }}
+          BACKLOG_ORDER: ${{ vars.BACKLOG_ORDER }}
+          MAX_PER_DAY: ${{ vars.MAX_PER_DAY }}
+          MAX_PER_RUN: ${{ vars.MAX_PER_RUN }}
+          RESERVE_FOR_NEW: ${{ vars.RESERVE_FOR_NEW }}
+          MAX_DURATION_SEC: ${{ vars.MAX_DURATION_SEC }}
+          DRY_RUN: ${{ vars.DRY_RUN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+        run: node src/index.js
+
+      - name: Save rotated TikTok token
+        if: always() && hashFiles('.new_refresh_token') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -n "$GH_TOKEN" ]; then
+            gh secret set TIKTOK_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < .new_refresh_token
+          else
+            echo "::warning::TikTok issued a new refresh token but GH_PAT is not set. Update TIKTOK_REFRESH_TOKEN manually."
+          fi
+          rm -f .new_refresh_token
+
+      - name: Commit state
+        if: always()
+        run: |
+          git config user.name "tiktok-bot"
+          git config user.email "tiktok-bot@users.noreply.github.com"
+          git add state.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: update state [skip ci]"
+          git push
