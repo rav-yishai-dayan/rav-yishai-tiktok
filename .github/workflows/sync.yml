@@ -42,6 +42,7 @@ jobs:
           SOURCE: ${{ vars.SOURCE }}
           YT_CHANNEL_URL: ${{ vars.YT_CHANNEL_URL }}
           DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID }}
+          DRIVE_LESSONS_FOLDER_ID: ${{ vars.DRIVE_LESSONS_FOLDER_ID }}
           GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
           CONTENT_TYPES: ${{ vars.CONTENT_TYPES }}
           BACKLOG_ORDER: ${{ vars.BACKLOG_ORDER }}
