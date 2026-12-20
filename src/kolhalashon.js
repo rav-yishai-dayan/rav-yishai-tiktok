@@ -39,13 +39,20 @@ async function dumpForms(page, name) {
   writeFileSync(join(DEBUG_DIR, `${name}.json`), JSON.stringify(out, null, 2));
 }
 
-async function login(page, { user, password }) {
+async function login(page, { user, password: password_ }) {
   await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  // The sign-in page is a web app: wait for its form instead of for the network to go quiet.
-  await page.getByLabel('קוד משתמש').waitFor({ timeout: 60000 });
-  await page.getByLabel('קוד משתמש').fill(user);
-  await page.getByLabel('סיסמה').fill(password);
-  await page.getByRole('button', { name: 'כניסה', exact: true }).last().click();
+  // The sign-in page may open in Hebrew or English, so find the boxes by type, not by label:
+  // the password box, and the visible text box right before it (the user code).
+  const password = page.locator('input[type=password]:visible').first();
+  await password.waitFor({ timeout: 60000 }).catch(async (err) => {
+    await shot(page, 'login-page');
+    await dumpForms(page, 'login-page');
+    throw err;
+  });
+  const userBox = password.locator('xpath=preceding::input[not(@type="hidden") and not(@type="checkbox")][1]');
+  await userBox.fill(user);
+  await password.fill(password_);
+  await password.press('Enter');
   await page.waitForURL(/personalArea|home/i, { timeout: 30000 }).catch(() => {});
   await page.goto(BANK_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
   const inBank = await page.getByText('Upload New Shiur').first().waitFor({ timeout: 45000 }).then(() => true, () => false);
