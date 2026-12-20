@@ -1,0 +1,45 @@
+name: Connect TikTok account
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: 'The code shown on the callback page after approving in TikTok'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hide the code in logs
+        run: |
+          CODE=$(jq -r '.inputs.code' "$GITHUB_EVENT_PATH")
+          echo "::add-mask::$CODE"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Exchange code for a refresh token
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REDIRECT_URI: https://rav-yishai-dayan.github.io/rav-yishai-tiktok/callback.html
+        run: node scripts/auth.js save "$(jq -r '.inputs.code' "$GITHUB_EVENT_PATH")"
+
+      - name: Save it as the TIKTOK_REFRESH_TOKEN secret
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::GH_PAT secret is missing, so the token can't be saved."
+            exit 1
+          fi
+          gh secret set TIKTOK_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < .new_refresh_token
+          rm -f .new_refresh_token
+          echo "TikTok account connected and saved."
