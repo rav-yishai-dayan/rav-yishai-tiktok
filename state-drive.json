@@ -365,19 +365,18 @@
   "attempts": {},
   "outbox": {
     "kh": [],
-    "yt": [
-      {
-        "id": "1dfFNWYl7Ox8Da2cY2gGaVU4AAjbcgcnE",
-        "kind": "short",
-        "title": "למה התורה מגבילה אותי",
-        "duration": 166.919,
-        "everywhere": false
-      }
-    ]
+    "yt": []
   },
   "done": {
     "kh": [],
-    "yt": []
+    "yt": [
+      {
+        "id": "1dfFNWYl7Ox8Da2cY2gGaVU4AAjbcgcnE",
+        "title": "למה התורה מגבילה אותי",
+        "at": "2026-12-21T09:12:11.125Z",
+        "ref": "GB1Jy1MbmLE"
+      }
+    ]
   },
   "destFailed": {
     "kh": [
