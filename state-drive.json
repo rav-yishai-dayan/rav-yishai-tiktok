@@ -51,7 +51,8 @@
     "1RNGU2ry7pfwxo7B5bVc86eX2p6n6toT8",
     "1xblQb08Yb5xtII2r25wt5cCHrJrYMACQ",
     "1--fvyF1on_BYO-Kris14j9sGb1-lqhPP",
-    "1rfnJ7W_08cWz5vvF5Wqlld6V--GDERpC"
+    "1rfnJ7W_08cWz5vvF5Wqlld6V--GDERpC",
+    "1nqrI7Ba7ufDSRW777DbXXaeVjuO-5wGW"
   ],
   "fresh": [],
   "backlog": [
@@ -332,6 +333,14 @@
       "source": "backlog",
       "at": "2026-12-20T21:09:23.193Z",
       "publishId": "v_inbox_file~v2.7721495699438831623"
+    },
+    {
+      "id": "1nqrI7Ba7ufDSRW777DbXXaeVjuO-5wGW",
+      "kind": "short",
+      "title": "מיהו האפיפיור שהצדיקים מתענים ומצטערים על פטירתו",
+      "source": "fresh",
+      "at": "2026-12-21T23:32:40.311Z",
+      "publishId": "v_inbox_file~v2.7721903677736323093"
     }
   ],
   "skipped": [
@@ -375,6 +384,12 @@
         "title": "למה התורה מגבילה אותי",
         "at": "2026-12-21T09:12:11.125Z",
         "ref": "GB1Jy1MbmLE"
+      },
+      {
+        "id": "1nqrI7Ba7ufDSRW777DbXXaeVjuO-5wGW",
+        "title": "מיהו האפיפיור שהצדיקים מתענים ומצטערים על פטירתו",
+        "at": "2026-12-21T23:32:50.240Z",
+        "ref": "5dQWywSUF00"
       }
     ]
   },
@@ -712,6 +727,13 @@
       "title": "איך אפשר להינצל מעבירה",
       "duration": 101.7,
       "everywhere": false
+    },
+    "1nqrI7Ba7ufDSRW777DbXXaeVjuO-5wGW": {
+      "id": "1nqrI7Ba7ufDSRW777DbXXaeVjuO-5wGW",
+      "kind": "short",
+      "title": "מיהו האפיפיור שהצדיקים מתענים ומצטערים על פטירתו",
+      "duration": 296.079,
+      "everywhere": true
     }
   },
   "confirmed": {},
