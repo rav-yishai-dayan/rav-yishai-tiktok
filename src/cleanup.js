@@ -9,7 +9,8 @@ export const PURGE_AFTER_DAYS = 7;
  */
 export function requiredFor(item) {
   if (item.kind === 'old') return ['tt'];
-  if (item.everywhere) return ['tt', 'kh', 'yt'];
+  // Kol HaLashon is uploaded by hand for now, so deletion waits only for TikTok and YouTube.
+  if (item.everywhere) return ['tt', 'yt'];
   return null;
 }
 

@@ -73,7 +73,7 @@ async function main() {
   if (source.describe) summary(`### ${await source.describe()}\n`);
   // New Drive uploads are queued for Kol HaLashon and YouTube even before those are connected,
   // so nothing uploaded in the meantime is missed.
-  const added = enqueueNew(state, await source.list(), cfg.order, cfg.source === 'drive' ? ['kh', 'yt'] : []);
+  const added = enqueueNew(state, await source.list(), cfg.order, cfg.source === 'drive' ? [cfg.kh && 'kh', cfg.youtube && 'yt'].filter(Boolean) : []);
   summary(`## סטטוס\n- חדשים שזוהו בריצה: ${added}\n- בתור חדשים: ${state.fresh.length}\n- בתור ישנים: ${state.backlog.length}\n- נשלחו ב-24 שעות: ${sentInLast24h(state)}/${cfg.maxPerDay}\n- ממתינים לקול הלשון: ${state.outbox.kh.length}${cfg.kh ? '' : ' (לא מחובר)'}\n- ממתינים ליוטיוב: ${state.outbox.yt.length}${cfg.youtube ? '' : ' (לא מחובר)'}`);
 
   if (process.env.KH_PROBE === '1') {
