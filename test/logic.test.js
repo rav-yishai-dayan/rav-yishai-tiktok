@@ -99,8 +99,7 @@ test('nothing is deleted until every platform is confirmed', () => {
   const s = cleanupState();
   assert.equal(requiredFor(s.items.c), null);
   confirm(s, 'a', 'tt');
-  confirm(s, 'a', 'kh');
-  assert.deepEqual(readyToTrash(s).map((i) => i.id), []);
+  assert.deepEqual(readyToTrash(s).map((i) => i.id), [], 'TikTok alone is not enough');
   confirm(s, 'a', 'yt');
   confirm(s, 'c', 'tt');
   confirm(s, 'c', 'kh');
