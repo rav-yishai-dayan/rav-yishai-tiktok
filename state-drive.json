@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1--fvyF1on_BYO-Kris14j9sGb1-lqhPP",
-      "kind": "short",
-      "title": "האם יש ענין לחשב תקופות ומזלות",
-      "duration": 173.319
-    },
-    {
       "id": "1xblQb08Yb5xtII2r25wt5cCHrJrYMACQ",
       "kind": "short",
       "title": "הבעש''ט ואחיה השילוני",
@@ -345,6 +339,14 @@
       "source": "backlog",
       "at": "2026-12-22T11:59:41.041Z",
       "publishId": "v_inbox_file~v2.7722096342960703506"
+    },
+    {
+      "id": "1--fvyF1on_BYO-Kris14j9sGb1-lqhPP",
+      "kind": "short",
+      "title": "האם יש ענין לחשב תקופות ומזלות",
+      "source": "backlog",
+      "at": "2026-12-22T19:11:06.219Z",
+      "publishId": "v_inbox_file~v2.7722205718933309441"
     }
   ],
   "skipped": [
