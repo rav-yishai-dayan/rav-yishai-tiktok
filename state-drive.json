@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1jHmrdjzx3ovRsx1f8wocT8isY57V56dE",
-      "kind": "short",
-      "title": "איך זוכים לבנים תלמידי חכמים",
-      "duration": 72.92
-    },
-    {
       "id": "1--fvyF1on_BYO-Kris14j9sGb1-lqhPP",
       "kind": "short",
       "title": "האם יש ענין לחשב תקופות ומזלות",
@@ -343,6 +337,14 @@
       "source": "backlog",
       "at": "2026-12-22T04:08:27.639Z",
       "publishId": "v_inbox_file~v2.7721974748057683986"
+    },
+    {
+      "id": "1jHmrdjzx3ovRsx1f8wocT8isY57V56dE",
+      "kind": "short",
+      "title": "איך זוכים לבנים תלמידי חכמים",
+      "source": "backlog",
+      "at": "2026-12-22T11:59:41.041Z",
+      "publishId": "v_inbox_file~v2.7722096342960703506"
     }
   ],
   "skipped": [
@@ -742,6 +744,13 @@
       "kind": "short",
       "title": "איך תשובה מצילה ממזל רע האבן עזרא",
       "duration": 151.319,
+      "everywhere": false
+    },
+    "1jHmrdjzx3ovRsx1f8wocT8isY57V56dE": {
+      "id": "1jHmrdjzx3ovRsx1f8wocT8isY57V56dE",
+      "kind": "short",
+      "title": "איך זוכים לבנים תלמידי חכמים",
+      "duration": 72.92,
       "everywhere": false
     }
   },
