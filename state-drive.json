@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1RNGU2ry7pfwxo7B5bVc86eX2p6n6toT8",
-      "kind": "short",
-      "title": "ההבדל בין יצר של כעס ליצר של תאוה",
-      "duration": 177.12
-    },
-    {
       "id": "1K25vh-GjOGUp6Zb8R_l8XgFThhYk9UAw",
       "kind": "short",
       "title": "היכן החגורה של ר הונא",
@@ -349,6 +343,14 @@
       "source": "backlog",
       "at": "2026-12-23T05:34:16.225Z",
       "publishId": "v_inbox_file~v2.7722367813045782534"
+    },
+    {
+      "id": "1RNGU2ry7pfwxo7B5bVc86eX2p6n6toT8",
+      "kind": "short",
+      "title": "ההבדל בין יצר של כעס ליצר של תאוה",
+      "source": "backlog",
+      "at": "2026-12-23T13:23:08.447Z",
+      "publishId": "v_inbox_file~v2.7722488612348266516"
     }
   ],
   "skipped": [
