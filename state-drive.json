@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1K25vh-GjOGUp6Zb8R_l8XgFThhYk9UAw",
-      "kind": "short",
-      "title": "היכן החגורה של ר הונא",
-      "duration": 179.439
-    },
-    {
       "id": "1ZPXawBUUz4AQYTFfXlEM4oXqDO07o7fL",
       "kind": "short",
       "title": "המילים האחרונות של הגאון מווילנא",
@@ -351,6 +345,14 @@
       "source": "backlog",
       "at": "2026-12-23T13:23:08.447Z",
       "publishId": "v_inbox_file~v2.7722488612348266516"
+    },
+    {
+      "id": "1K25vh-GjOGUp6Zb8R_l8XgFThhYk9UAw",
+      "kind": "short",
+      "title": "היכן החגורה של ר הונא",
+      "source": "backlog",
+      "at": "2026-12-23T19:42:34.006Z",
+      "publishId": "v_inbox_file~v2.7722586610830985223"
     }
   ],
   "skipped": [
