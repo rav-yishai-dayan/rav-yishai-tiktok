@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1ZPXawBUUz4AQYTFfXlEM4oXqDO07o7fL",
-      "kind": "short",
-      "title": "המילים האחרונות של הגאון מווילנא",
-      "duration": 31.42
-    },
-    {
       "id": "1vjk43aSi56z25nx9Ka-jY9dtkthCLEn0",
       "kind": "short",
       "title": "המבזבז יותר מחומש",
@@ -353,6 +347,14 @@
       "source": "backlog",
       "at": "2026-12-23T19:42:34.006Z",
       "publishId": "v_inbox_file~v2.7722586610830985223"
+    },
+    {
+      "id": "1ZPXawBUUz4AQYTFfXlEM4oXqDO07o7fL",
+      "kind": "short",
+      "title": "המילים האחרונות של הגאון מווילנא",
+      "source": "backlog",
+      "at": "2026-12-24T06:36:20.124Z",
+      "publishId": "v_inbox_file~v2.7722754683349239814"
     }
   ],
   "skipped": [
