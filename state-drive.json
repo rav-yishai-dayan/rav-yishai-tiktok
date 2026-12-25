@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1bONoeNXgHChdprXJVm-tCELAp95ycOEu",
-      "kind": "short",
-      "title": "הסוד של נטילת ידיים!",
-      "duration": 173.8
-    },
-    {
       "id": "1x2kAI4jd8DyR-mdK9wSjNwCodb_wB5tj",
       "kind": "short",
       "title": "העצה הכלכלית של שלמה המלך",
@@ -363,6 +357,14 @@
       "source": "backlog",
       "at": "2026-12-25T15:09:48.476Z",
       "publishId": "v_inbox_file~v2.7723258611723520018"
+    },
+    {
+      "id": "1bONoeNXgHChdprXJVm-tCELAp95ycOEu",
+      "kind": "short",
+      "title": "הסוד של נטילת ידיים!",
+      "source": "backlog",
+      "at": "2026-12-25T20:48:14.597Z",
+      "publishId": "v_inbox_file~v2.7723345609238841350"
     }
   ],
   "skipped": [
