@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1x2kAI4jd8DyR-mdK9wSjNwCodb_wB5tj",
-      "kind": "short",
-      "title": "העצה הכלכלית של שלמה המלך",
-      "duration": 169.08
-    },
-    {
       "id": "1TrnHkXh7nxbrPYj9hknloz9agXsdBTQn",
       "kind": "short",
       "title": "כעס ותאווה",
@@ -365,6 +359,14 @@
       "source": "backlog",
       "at": "2026-12-25T20:48:14.597Z",
       "publishId": "v_inbox_file~v2.7723345609238841350"
+    },
+    {
+      "id": "1x2kAI4jd8DyR-mdK9wSjNwCodb_wB5tj",
+      "kind": "short",
+      "title": "העצה הכלכלית של שלמה המלך",
+      "source": "backlog",
+      "at": "2026-12-26T14:26:54.363Z",
+      "publishId": "v_inbox_file~v2.7723618053205542920"
     }
   ],
   "skipped": [
