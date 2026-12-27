@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1eiyOB__zx2DMVQwmHeD3BI_DS62DyDGx",
-      "kind": "short",
-      "title": "לא כל חוכמה מקדמת אותך",
-      "duration": 178.219
-    },
-    {
       "id": "1W1PstjPDw8VP4MSR9DT3OkmXn6sBnglB",
       "kind": "short",
       "title": "כשדלת אחת נעולה אפשר לפתוח אחרת",
@@ -373,6 +367,14 @@
       "source": "backlog",
       "at": "2026-12-27T16:31:35.019Z",
       "publishId": "v_inbox_file~v2.7724021891723413524"
+    },
+    {
+      "id": "1eiyOB__zx2DMVQwmHeD3BI_DS62DyDGx",
+      "kind": "short",
+      "title": "לא כל חוכמה מקדמת אותך",
+      "source": "backlog",
+      "at": "2026-12-27T20:59:15.571Z",
+      "publishId": "v_inbox_file~v2.7724090377699018772"
     }
   ],
   "skipped": [
