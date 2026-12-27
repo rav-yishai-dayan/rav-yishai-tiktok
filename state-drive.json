@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1_8mo0BEbD16GtC371GjtBe2j1VGyCasR",
-      "kind": "short",
-      "title": "השועל שטרף את העולם",
-      "duration": 159.4
-    },
-    {
       "id": "1eiyOB__zx2DMVQwmHeD3BI_DS62DyDGx",
       "kind": "short",
       "title": "לא כל חוכמה מקדמת אותך",
@@ -371,6 +365,14 @@
       "source": "backlog",
       "at": "2026-12-26T22:58:40.406Z",
       "publishId": "v_inbox_file~v2.7723750471038552065"
+    },
+    {
+      "id": "1_8mo0BEbD16GtC371GjtBe2j1VGyCasR",
+      "kind": "short",
+      "title": "השועל שטרף את העולם",
+      "source": "backlog",
+      "at": "2026-12-27T16:31:35.019Z",
+      "publishId": "v_inbox_file~v2.7724021891723413524"
     }
   ],
   "skipped": [
