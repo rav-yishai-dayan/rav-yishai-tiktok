@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1W1PstjPDw8VP4MSR9DT3OkmXn6sBnglB",
-      "kind": "short",
-      "title": "כשדלת אחת נעולה אפשר לפתוח אחרת",
-      "duration": 173.24
-    },
-    {
       "id": "1dfFNWYl7Ox8Da2cY2gGaVU4AAjbcgcnE",
       "kind": "short",
       "title": "למה התורה מגבילה אותי",
@@ -375,6 +369,14 @@
       "source": "backlog",
       "at": "2026-12-27T20:59:15.571Z",
       "publishId": "v_inbox_file~v2.7724090377699018772"
+    },
+    {
+      "id": "1W1PstjPDw8VP4MSR9DT3OkmXn6sBnglB",
+      "kind": "short",
+      "title": "כשדלת אחת נעולה אפשר לפתוח אחרת",
+      "source": "backlog",
+      "at": "2026-12-28T00:55:15.437Z",
+      "publishId": "v_inbox_file~v2.7724150964642711560"
     }
   ],
   "skipped": [
