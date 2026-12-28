@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1dfFNWYl7Ox8Da2cY2gGaVU4AAjbcgcnE",
-      "kind": "short",
-      "title": "למה התורה מגבילה אותי",
-      "duration": 166.919
-    },
-    {
       "id": "1haX9V2C7R7o-EjYT5e3Elzy8LZIdcEIX",
       "kind": "short",
       "title": "לב נשבר",
@@ -377,6 +371,14 @@
       "source": "backlog",
       "at": "2026-12-28T00:55:15.437Z",
       "publishId": "v_inbox_file~v2.7724150964642711560"
+    },
+    {
+      "id": "1dfFNWYl7Ox8Da2cY2gGaVU4AAjbcgcnE",
+      "kind": "short",
+      "title": "למה התורה מגבילה אותי",
+      "source": "backlog",
+      "at": "2026-12-28T18:46:35.668Z",
+      "publishId": "v_inbox_file~v2.7724427610357073928"
     }
   ],
   "skipped": [
