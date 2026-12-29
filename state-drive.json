@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "10sne8d6Tbj113rnz9HXud_BYau3j1EcU",
-      "kind": "short",
-      "title": "למה צריך בית מקדש",
-      "duration": 83.68
-    },
-    {
       "id": "1TmoZaQMDPcjoqSbZBhC75tMynoqyqj3I",
       "kind": "short",
       "title": "למה רבקה אימנו רצתה למות",
@@ -383,6 +377,14 @@
       "source": "backlog",
       "at": "2026-12-29T09:56:39.316Z",
       "publishId": "v_inbox_file~v2.7724661936801089543"
+    },
+    {
+      "id": "10sne8d6Tbj113rnz9HXud_BYau3j1EcU",
+      "kind": "short",
+      "title": "למה צריך בית מקדש",
+      "source": "backlog",
+      "at": "2026-12-29T23:22:45.264Z",
+      "publishId": "v_inbox_file~v2.7724869906214193204"
     }
   ],
   "skipped": [
