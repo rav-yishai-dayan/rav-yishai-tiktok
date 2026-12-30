@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1TmoZaQMDPcjoqSbZBhC75tMynoqyqj3I",
-      "kind": "short",
-      "title": "למה רבקה אימנו רצתה למות",
-      "duration": 178.479
-    },
-    {
       "id": "1PS6WVrKbgqhmLuMG_JNVtct8XwrM0son",
       "kind": "short",
       "title": "לשון הרע",
@@ -385,6 +379,14 @@
       "source": "backlog",
       "at": "2026-12-29T23:22:45.264Z",
       "publishId": "v_inbox_file~v2.7724869906214193204"
+    },
+    {
+      "id": "1TmoZaQMDPcjoqSbZBhC75tMynoqyqj3I",
+      "kind": "short",
+      "title": "למה רבקה אימנו רצתה למות",
+      "source": "backlog",
+      "at": "2026-12-30T03:42:20.217Z",
+      "publishId": "v_inbox_file~v2.7724936435664766996"
     }
   ],
   "skipped": [
