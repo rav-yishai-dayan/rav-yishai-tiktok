@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1PS6WVrKbgqhmLuMG_JNVtct8XwrM0son",
-      "kind": "short",
-      "title": "לשון הרע",
-      "duration": 174.439
-    },
-    {
       "id": "1qiFvOV9WrGrFRsAtxd-2UNnTs8-YAIcW",
       "kind": "short",
       "title": "מה אמר האבני נזר לאדם ששמח על קושיא חזקה",
@@ -387,6 +381,14 @@
       "source": "backlog",
       "at": "2026-12-30T03:42:20.217Z",
       "publishId": "v_inbox_file~v2.7724936435664766996"
+    },
+    {
+      "id": "1PS6WVrKbgqhmLuMG_JNVtct8XwrM0son",
+      "kind": "short",
+      "title": "לשון הרע",
+      "source": "backlog",
+      "at": "2026-12-30T11:40:46.626Z",
+      "publishId": "v_inbox_file~v2.7725059953463773190"
     }
   ],
   "skipped": [
