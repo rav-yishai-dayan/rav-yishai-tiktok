@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1uJ8R4w5HN-uoUjsr56OZj34s_AaUQeNo",
-      "kind": "short",
-      "title": "מה היה רע כל כך בבנות כנען",
-      "duration": 166.319
-    },
-    {
       "id": "1Bt-H-F9MTUQ1xDVK_X8ArLjjr1qXJ5tS",
       "kind": "short",
       "title": "מה הקשר בין עשירות לכעס",
@@ -393,6 +387,14 @@
       "source": "backlog",
       "at": "2026-12-31T07:48:07.019Z",
       "publishId": "v_inbox_file~v2.7725370953370781704"
+    },
+    {
+      "id": "1uJ8R4w5HN-uoUjsr56OZj34s_AaUQeNo",
+      "kind": "short",
+      "title": "מה היה רע כל כך בבנות כנען",
+      "source": "backlog",
+      "at": "2026-12-31T16:07:27.625Z",
+      "publishId": "v_inbox_file~v2.7725499923643910162"
     }
   ],
   "skipped": [
