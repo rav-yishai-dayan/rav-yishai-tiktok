@@ -57,12 +57,6 @@
   "fresh": [],
   "backlog": [
     {
-      "id": "1qiFvOV9WrGrFRsAtxd-2UNnTs8-YAIcW",
-      "kind": "short",
-      "title": "מה אמר האבני נזר לאדם ששמח על קושיא חזקה",
-      "duration": 67.2
-    },
-    {
       "id": "1fg1MyjGZe0lTj9Dfr3sklVGddlGbQT5T",
       "kind": "short",
       "title": "מה ההבדל בין לשון הרע למוציא שם רע - חפץ חיים א",
@@ -389,6 +383,14 @@
       "source": "backlog",
       "at": "2026-12-30T11:40:46.626Z",
       "publishId": "v_inbox_file~v2.7725059953463773190"
+    },
+    {
+      "id": "1qiFvOV9WrGrFRsAtxd-2UNnTs8-YAIcW",
+      "kind": "short",
+      "title": "מה אמר האבני נזר לאדם ששמח על קושיא חזקה",
+      "source": "backlog",
+      "at": "2026-12-31T00:37:26.866Z",
+      "publishId": "v_inbox_file~v2.7725260268946737173"
     }
   ],
   "skipped": [
